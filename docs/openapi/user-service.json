@@ -1,0 +1,302 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "User Service API",
+    "version": "1.0.0",
+    "description": "Identity & Access Management microservice (Java 17, Spring Boot 3.5, PostgreSQL 15, Spring Security, JJWT). Handles user registration, JWT authentication, and profile management via Zero-Trust Gateway header propagation (`X-User-Id`, `X-User-Roles`).",
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "API Gateway (Recommended)"
+    },
+    {
+      "url": "http://localhost:8081",
+      "description": "Direct User Service (Local Dev)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "Public endpoints for user registration and JWT login"
+    },
+    {
+      "name": "User Profile",
+      "description": "Authenticated endpoints for managing the logged-in user profile"
+    },
+    {
+      "name": "Health Check",
+      "description": "Service health and observability probes"
+    }
+  ],
+  "paths": {
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Register a new user",
+        "description": "Creates a new user account with BCrypt-hashed password and default `CUSTOMER` role.",
+        "operationId": "register",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User successfully registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOutputDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or email already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Authenticate user",
+        "description": "Validates credentials and returns an HS256-signed JWT token containing `id` and `role` claims.",
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/me": {
+      "get": {
+        "tags": ["User Profile"],
+        "summary": "Get authenticated user profile",
+        "description": "Retrieves profile details for the user identified by the API Gateway `X-User-Id` header.",
+        "operationId": "getProfile",
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User profile retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileOutputDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid JWT token"
+          }
+        }
+      },
+      "put": {
+        "tags": ["User Profile"],
+        "summary": "Update authenticated user profile",
+        "description": "Updates the display name of the currently authenticated user.",
+        "operationId": "updateProfile",
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileInputDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileOutputDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input payload"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": ["Health Check"],
+        "summary": "Check user-service status",
+        "operationId": "checkHealth",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "UP" },
+                    "service": { "type": "string", "example": "user-service" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "Bearer Authentication": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT issued by `POST /api/v1/auth/login`. Validated at the API Gateway (`JwtAuthenticationGatewayFilterFactory`)."
+      }
+    },
+    "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["name", "email", "password"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Lucas Ferreira"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "lucas@example.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6,
+            "example": "securePass123"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "lucas@example.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "securePass123"
+          }
+        }
+      },
+      "UpdateProfileInputDTO": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 50,
+            "example": "Lucas Gabriel"
+          }
+        }
+      },
+      "UserOutputDTO": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6" },
+          "name": { "type": "string", "example": "Lucas Ferreira" },
+          "email": { "type": "string", "format": "email", "example": "lucas@example.com" },
+          "role": { "type": "string", "enum": ["CUSTOMER", "ADMIN"], "example": "CUSTOMER" }
+        }
+      },
+      "AuthResponseDTO": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string", "example": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJsdWNhc0BleGFtcGxlLmNvbSIsInJvbGUiOiJDVVNUT01FUiJ9.signature" },
+          "name": { "type": "string", "example": "Lucas Ferreira" },
+          "role": { "type": "string", "enum": ["CUSTOMER", "ADMIN"], "example": "CUSTOMER" }
+        }
+      },
+      "UserProfileOutputDTO": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6" },
+          "email": { "type": "string", "format": "email", "example": "lucas@example.com" },
+          "name": { "type": "string", "example": "Lucas Ferreira" },
+          "role": { "type": "string", "enum": ["CUSTOMER", "ADMIN"], "example": "CUSTOMER" }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "timestamp": { "type": "string", "format": "date-time" },
+          "status": { "type": "integer", "example": 400 },
+          "error": { "type": "string", "example": "Bad Request" },
+          "message": { "type": "string", "example": "Email already registered" }
+        }
+      }
+    }
+  }
+}

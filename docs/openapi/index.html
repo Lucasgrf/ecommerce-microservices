@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-commerce Microservices — Static OpenAPI 3.0 Docs</title>
+  <meta name="description" content="Static Swagger / OpenAPI 3.0 documentation portal for the Java 17 / Spring Boot 3.5 E-commerce Microservices Platform (API Gateway, User, Product, Order, and Notification services)." />
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.18.2/swagger-ui.css" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .portal-header {
+      background: linear-gradient(135deg, #0b1120 0%, #111827 60%, #0f172a 100%);
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px 0;
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 6px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #273549;
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #7dd3fc;
+    }
+
+    .service-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .service-tab {
+      appearance: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .service-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .service-tab[aria-selected="true"] {
+      color: #ffffff;
+      border-bottom-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .port-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    .service-tab[aria-selected="true"] .port-tag {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+    }
+
+    .gateway-bar {
+      background: #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 10px 24px;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+
+    .gateway-bar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gateway-bar code {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: #0f172a;
+    }
+
+    .diagram-panel {
+      display: none;
+      max-width: 1400px;
+      margin: 20px auto 0;
+      padding: 0 24px;
+    }
+
+    .diagram-panel.visible {
+      display: block;
+    }
+
+    .diagram-card {
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+
+    .diagram-card img {
+      display: block;
+      width: 100%;
+      max-width: 1200px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    #swagger-ui {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 8px 16px 48px;
+    }
+
+    .swagger-ui .topbar {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="portal-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <h1>E-commerce Microservices — OpenAPI 3.0 Explorer</h1>
+          <p>Java 17 &middot; Spring Boot 3.5 &middot; Spring Cloud Gateway &middot; PostgreSQL &middot; MongoDB &middot; Redis &middot; RabbitMQ</p>
+        </div>
+        <div class="header-actions">
+          <button id="toggle-diagram" class="btn btn-primary" type="button" aria-expanded="false">
+            Architecture Diagram
+          </button>
+          <a id="download-spec" class="btn" href="./user-service.json" download>
+            Download OpenAPI JSON
+          </a>
+          <a class="btn" href="https://github.com/Lucasgrf/ecommerce-microservices" target="_blank" rel="noopener noreferrer">
+            GitHub Repo
+          </a>
+        </div>
+      </div>
+
+      <nav class="service-nav" role="tablist" aria-label="Microservices OpenAPI Selector">
+        <button class="service-tab" role="tab" aria-selected="true" data-spec="./user-service.json" data-route="/api/v1/auth/** · /api/v1/user/** → PostgreSQL 15">
+          User Service <span class="port-tag">:8081</span>
+        </button>
+        <button class="service-tab" role="tab" aria-selected="false" data-spec="./product-service.json" data-route="/api/v1/products/** · /api/v1/categories/** · /api/v1/stock/** → PostgreSQL 15 + Redis">
+          Product Service <span class="port-tag">:8082</span>
+        </button>
+        <button class="service-tab" role="tab" aria-selected="false" data-spec="./order-service.json" data-route="/api/v1/orders/** · /api/v1/cart/** · /api/v1/payments/** → MongoDB 6 + Redis + RabbitMQ">
+          Order &amp; Payments <span class="port-tag">:8084</span>
+        </button>
+        <button class="service-tab" role="tab" aria-selected="false" data-spec="./notification-service.json" data-route="AMQP Consumer: order.exchange → order.created.queue → Thymeleaf + SMTP/MailHog">
+          Notification Service <span class="port-tag">:8083</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="gateway-bar">
+    <div class="gateway-bar-inner">
+      <div>
+        <strong>API Gateway (:8080):</strong>
+        <span id="route-meta"><code>/api/v1/auth/** · /api/v1/user/** → PostgreSQL 15</code></span>
+      </div>
+      <div>
+        Static OpenAPI 3.0 Spec (Zero-Server Cost · GitHub Pages) &middot; Run locally via <code>docker compose -f infrastructure/docker/docker-compose.yml up -d</code>
+      </div>
+    </div>
+  </div>
+
+  <section id="diagram-panel" class="diagram-panel" aria-label="Architecture Diagram">
+    <div class="diagram-card">
+      <img src="./microservices.svg" onerror="this.onerror=null;this.src='../assets/microservices.svg';" alt="E-commerce Microservices Architecture Diagram showing API Gateway, User Service, Product Service, Order Service, Notification Service, PostgreSQL, MongoDB, Redis, RabbitMQ, and MailHog" />
+    </div>
+  </section>
+
+  <main id="swagger-ui"></main>
+
+  <script src="https://unpkg.com/swagger-ui-dist@5.18.2/swagger-ui-bundle.js"></script>
+  <script>
+    (function () {
+      let uiInstance = null;
+      const tabs = document.querySelectorAll('.service-tab');
+      const downloadLink = document.getElementById('download-spec');
+      const routeMeta = document.getElementById('route-meta');
+      const diagramBtn = document.getElementById('toggle-diagram');
+      const diagramPanel = document.getElementById('diagram-panel');
+
+      function renderSpec(url, routeText) {
+        downloadLink.setAttribute('href', url);
+        routeMeta.innerHTML = '<code>' + routeText + '</code>';
+
+        uiInstance = SwaggerUIBundle({
+          url: url,
+          dom_id: '#swagger-ui',
+          deepLinking: true,
+          docExpansion: 'list',
+          defaultModelsExpandDepth: 1,
+          displayRequestDuration: true,
+          filter: true,
+          presets: [SwaggerUIBundle.presets.apis]
+        });
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+          tab.setAttribute('aria-selected', 'true');
+          renderSpec(tab.dataset.spec, tab.dataset.route);
+        });
+      });
+
+      diagramBtn.addEventListener('click', function () {
+        const open = diagramPanel.classList.toggle('visible');
+        diagramBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      const initialTab = tabs[0];
+      renderSpec(initialTab.dataset.spec, initialTab.dataset.route);
+    })();
+  </script>
+</body>
+</html>

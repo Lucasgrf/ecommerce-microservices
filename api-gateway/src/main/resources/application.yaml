@@ -39,6 +39,9 @@ spring:
           uri: ${PRODUCT_SERVICE_URL:http://localhost:8082}
           predicates:
             - Path=/api/v1/stock/**
+          filters:
+            - JwtAuthentication
+            - RewritePath=/api/v1/stock/(?<segment>.*), /internal/stock/$\{segment}
 
         # -----------------------------------------------------------------------
         # Order Service Routes
@@ -75,3 +78,23 @@ spring:
 security:
   jwt:
     secret-key: ${JWT_SECRET:mySecretKeyMySecretKeyMySecretKeyMySecretKey}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    version: 1.0.0
+    description: E-commerce Microservices Platform - API Gateway

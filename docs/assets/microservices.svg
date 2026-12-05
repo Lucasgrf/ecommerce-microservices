@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" role="img" aria-labelledby="title desc">
+  <title id="title">E-commerce Microservices Architecture Blueprint</title>
+  <desc id="desc">Architecture diagram of the Java 17 Spring Boot 3.5 E-commerce Microservices Platform with API Gateway, User Service, Product Service, Order Service, Notification Service, PostgreSQL, MongoDB, Redis, RabbitMQ, MailHog, Mercado Pago, and Melhor Envio.</desc>
+  <defs>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#1E293B" />
+    </pattern>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399" />
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA" />
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8" />
+    </marker>
+    <linearGradient id="gatewayGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0F2942" />
+      <stop offset="100%" stop-color="#172554" />
+    </linearGradient>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { fill: #F8FAFC; font-size: 20px; font-weight: 700; }
+      .subtitle { fill: #94A3B8; font-size: 12px; }
+      .card-title { fill: #F8FAFC; font-size: 14px; font-weight: 700; }
+      .card-sub { fill: #94A3B8; font-size: 11px; }
+      .route-text { fill: #CBD5E1; font-size: 10.5px; }
+      .badge-text { font-size: 10px; font-weight: 700; }
+      .edge-label { fill: #CBD5E1; font-size: 10px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1280" height="760" rx="14" fill="#0B1120" />
+  <rect width="1280" height="760" rx="14" fill="url(#dotGrid)" />
+
+  <!-- Header -->
+  <text x="36" y="42" class="font-sans title">E-commerce Microservices Platform — Architecture Blueprint</text>
+  <text x="36" y="62" class="font-sans subtitle">Java 17 · Spring Boot 3.5 · Clean Architecture · DDD · Zero-Trust Gateway · Polyglot Persistence · Event-Driven RabbitMQ</text>
+
+  <!-- Legend -->
+  <g transform="translate(880, 26)">
+    <rect x="0" y="0" width="364" height="36" rx="8" fill="#111827" stroke="#1E293B" />
+    <line x1="16" y1="18" x2="42" y2="18" stroke="#38BDF8" stroke-width="2" />
+    <text x="48" y="22" class="font-sans card-sub">HTTP / REST</text>
+    <line x1="132" y1="18" x2="158" y2="18" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 3" />
+    <text x="164" y="22" class="font-sans card-sub">Async AMQP</text>
+    <line x1="248" y1="18" x2="274" y2="18" stroke="#34D399" stroke-width="2" />
+    <text x="280" y="22" class="font-sans card-sub">DB / Cache</text>
+  </g>
+
+  <!-- Client Box -->
+  <g transform="translate(36, 94)">
+    <rect x="0" y="0" width="210" height="82" rx="10" fill="#111827" stroke="#334155" stroke-width="1.5" />
+    <text x="16" y="28" class="font-sans card-title">Client / Browser / CLI</text>
+    <text x="16" y="47" class="font-sans card-sub">REST HTTP · Bearer JWT</text>
+    <text x="16" y="65" class="font-mono route-text">Swagger / Postman / curl</text>
+  </g>
+
+  <!-- Client -> API Gateway Arrow -->
+  <line x1="246" y1="135" x2="314" y2="135" stroke="#38BDF8" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+  <text x="260" y="126" class="font-mono edge-label">HTTPS</text>
+
+  <!-- API Gateway Box -->
+  <g transform="translate(320, 90)">
+    <rect x="0" y="0" width="924" height="90" rx="12" fill="url(#gatewayGrad)" stroke="#38BDF8" stroke-width="1.8" />
+    <rect x="16" y="14" width="96" height="20" rx="4" fill="#0EA5E9" fill-opacity="0.2" stroke="#38BDF8" stroke-width="1" />
+    <text x="24" y="28" class="font-mono badge-text" fill="#7DD3FC">PORT :8080</text>
+    <text x="124" y="29" class="font-sans card-title">api-gateway  (Spring Cloud Gateway WebFlux)</text>
+    <text x="16" y="53" class="font-sans card-sub">Centralized HS256 JWT Validation (JwtAuthenticationGatewayFilterFactory) · Zero-Trust Header Injection (X-User-Id, X-User-Roles)</text>
+    <text x="16" y="73" class="font-mono route-text">Routes: /api/v1/auth/** · /api/v1/user/** · /api/v1/products/** · /api/v1/categories/** · /api/v1/stock/** · /api/v1/orders/** · /api/v1/cart/** · /api/v1/payments/**</text>
+  </g>
+
+  <!-- Routing Arrows from Gateway to 4 Microservices -->
+  <line x1="176" y1="180" x2="176" y2="236" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)" opacity="0" />
+  <path d="M 430 180 L 430 206 L 170 206 L 170 242" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <path d="M 630 180 L 630 206 L 478 206 L 478 242" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <path d="M 800 180 L 800 242" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <path d="M 1096 180 L 1096 242" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowSlate)" />
+
+  <text x="178" y="200" class="font-mono edge-label">/auth · /user</text>
+  <text x="486" y="200" class="font-mono edge-label">/products · /categories · /stock</text>
+  <text x="808" y="218" class="font-mono edge-label">/orders · /cart · /payments</text>
+  <text x="1104" y="218" class="font-mono edge-label">/notifications</text>
+
+  <!-- 1. User Service -->
+  <g transform="translate(36, 248)">
+    <rect x="0" y="0" width="276" height="172" rx="12" fill="#111827" stroke="#3B82F6" stroke-width="1.6" />
+    <rect x="0" y="0" width="276" height="36" rx="12" fill="#1E3A8A" fill-opacity="0.45" />
+    <text x="14" y="23" class="font-sans card-title">user-service</text>
+    <rect x="206" y="8" width="56" height="20" rx="4" fill="#1D4ED8" fill-opacity="0.4" stroke="#60A5FA" stroke-width="1" />
+    <text x="216" y="22" class="font-mono badge-text" fill="#BFDBFE">:8081</text>
+
+    <text x="14" y="56" class="font-sans card-sub">Identity &amp; Access Management</text>
+    <text x="14" y="78" class="font-mono route-text">POST /api/v1/auth/register</text>
+    <text x="14" y="96" class="font-mono route-text">POST /api/v1/auth/login (JWT)</text>
+    <text x="14" y="114" class="font-mono route-text">GET / PUT /api/v1/user/me</text>
+    <line x1="14" y1="128" x2="262" y2="128" stroke="#1E293B" />
+    <text x="14" y="146" class="font-sans card-sub">BCrypt · JJWT · Spring Security</text>
+    <text x="14" y="162" class="font-sans card-sub">Clean Architecture · JPA</text>
+  </g>
+
+  <!-- 2. Product Service -->
+  <g transform="translate(340, 248)">
+    <rect x="0" y="0" width="276" height="172" rx="12" fill="#111827" stroke="#10B981" stroke-width="1.6" />
+    <rect x="0" y="0" width="276" height="36" rx="12" fill="#064E3B" fill-opacity="0.55" />
+    <text x="14" y="23" class="font-sans card-title">product-service</text>
+    <rect x="206" y="8" width="56" height="20" rx="4" fill="#047857" fill-opacity="0.45" stroke="#34D399" stroke-width="1" />
+    <text x="216" y="22" class="font-mono badge-text" fill="#A7F3D0">:8082</text>
+
+    <text x="14" y="56" class="font-sans card-sub">Catalog, Categories &amp; Stock</text>
+    <text x="14" y="78" class="font-mono route-text">CRUD /api/v1/products/**</text>
+    <text x="14" y="96" class="font-mono route-text">CRUD /api/v1/categories/**</text>
+    <text x="14" y="114" class="font-mono route-text">POST /internal/stock/reserve|release</text>
+    <line x1="14" y1="128" x2="262" y2="128" stroke="#1E293B" />
+    <text x="14" y="146" class="font-sans card-sub">@Cacheable: products 15m, cat 1h</text>
+    <text x="14" y="162" class="font-sans card-sub">Criteria Search · Slug VO</text>
+  </g>
+
+  <!-- 3. Order Service -->
+  <g transform="translate(660, 248)">
+    <rect x="0" y="0" width="286" height="172" rx="12" fill="#111827" stroke="#8B5CF6" stroke-width="1.6" />
+    <rect x="0" y="0" width="286" height="36" rx="12" fill="#4C1D95" fill-opacity="0.5" />
+    <text x="14" y="23" class="font-sans card-title">order-service</text>
+    <rect x="216" y="8" width="56" height="20" rx="4" fill="#6D28D9" fill-opacity="0.5" stroke="#A78BFA" stroke-width="1" />
+    <text x="226" y="22" class="font-mono badge-text" fill="#DDD6FE">:8084</text>
+
+    <text x="14" y="56" class="font-sans card-sub">Orders, Cart, Payment &amp; Shipping</text>
+    <text x="14" y="78" class="font-mono route-text">POST/GET/PATCH /api/v1/orders/**</text>
+    <text x="14" y="96" class="font-mono route-text">POST/GET/DEL /api/v1/cart/**</text>
+    <text x="14" y="114" class="font-mono route-text">POST /api/v1/payments/webhook</text>
+    <line x1="14" y1="128" x2="272" y2="128" stroke="#1E293B" />
+    <text x="14" y="146" class="font-sans card-sub">State Pattern · OpenFeign + Resilience4j</text>
+    <text x="14" y="162" class="font-sans card-sub">@PreAuthorize ADMIN · Event Publisher</text>
+  </g>
+
+  <!-- 4. Notification Service -->
+  <g transform="translate(972, 248)">
+    <rect x="0" y="0" width="272" height="172" rx="12" fill="#111827" stroke="#F59E0B" stroke-width="1.6" />
+    <rect x="0" y="0" width="272" height="36" rx="12" fill="#78350F" fill-opacity="0.5" />
+    <text x="14" y="23" class="font-sans card-title">notification-service</text>
+    <rect x="202" y="8" width="56" height="20" rx="4" fill="#B45309" fill-opacity="0.5" stroke="#FBBF24" stroke-width="1" />
+    <text x="212" y="22" class="font-mono badge-text" fill="#FEF3C7">:8083</text>
+
+    <text x="14" y="56" class="font-sans card-sub">Stateless Async Worker</text>
+    <text x="14" y="78" class="font-mono route-text">@RabbitListener(order.created.queue)</text>
+    <text x="14" y="96" class="font-mono route-text">Thymeleaf: order-confirmation.html</text>
+    <text x="14" y="114" class="font-mono route-text">JavaMailSender (SMTP / MailHog)</text>
+    <line x1="14" y1="128" x2="258" y2="128" stroke="#1E293B" />
+    <text x="14" y="146" class="font-sans card-sub">Decoupled Domain Event Consumer</text>
+    <text x="14" y="162" class="font-sans card-sub">Actuator Health &amp; Prometheus</text>
+  </g>
+
+  <!-- Sync Feign arrow: order-service -> product-service -->
+  <line x1="660" y1="334" x2="622" y2="334" stroke="#A78BFA" stroke-width="2" marker-end="url(#arrowPurple)" />
+  <rect x="572" y="295" width="132" height="32" rx="6" fill="#1E1B4B" stroke="#7C3AED" stroke-width="1" />
+  <text x="638" y="309" text-anchor="middle" class="font-mono badge-text" fill="#DDD6FE">OpenFeign HTTP</text>
+  <text x="638" y="322" text-anchor="middle" class="font-sans" font-size="9.5" fill="#C4B5FD">Resilience4j CB+Retry</text>
+
+  <!-- Connections to Infrastructure Layer -->
+  <!-- user-service -> PostgreSQL -->
+  <path d="M 150 420 L 150 510" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <!-- product-service -> PostgreSQL -->
+  <path d="M 400 420 L 400 468 L 220 468 L 220 510" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <!-- product-service -> Redis -->
+  <path d="M 476 420 L 476 510" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <text x="484" y="454" class="font-mono edge-label">Catalog Cache</text>
+  <!-- order-service -> Redis -->
+  <path d="M 702 420 L 702 468 L 520 468 L 520 510" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <text x="564" y="462" class="font-mono edge-label">Cart (TTL 7d)</text>
+  <!-- order-service -> MongoDB -->
+  <path d="M 744 420 L 744 510" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <!-- order-service -> RabbitMQ (Publish) -->
+  <path d="M 852 420 L 852 480 L 920 480 L 920 510" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="6 3" marker-end="url(#arrowAmber)" />
+  <text x="860" y="454" class="font-mono edge-label" fill="#FCD34D">publish order.created</text>
+  <!-- RabbitMQ -> notification-service (Consume) -->
+  <path d="M 1018 510 L 1018 426" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="6 3" marker-end="url(#arrowAmber)" />
+  <text x="1024" y="472" class="font-mono edge-label" fill="#FCD34D">consume</text>
+  <!-- notification-service -> MailHog -->
+  <path d="M 1166 420 L 1166 510" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <text x="1174" y="472" class="font-mono edge-label">SMTP :1025</text>
+
+  <!-- Infrastructure Cards Row -->
+  <!-- 1. PostgreSQL -->
+  <g transform="translate(36, 516)">
+    <rect x="0" y="0" width="236" height="122" rx="10" fill="#111827" stroke="#10B981" stroke-width="1.4" />
+    <text x="14" y="26" class="font-sans card-title">PostgreSQL 15</text>
+    <text x="164" y="26" class="font-mono badge-text" fill="#6EE7B7">:5433→5432</text>
+    <text x="14" y="48" class="font-sans card-sub">Relational ACID Storage</text>
+    <text x="14" y="70" class="font-mono route-text">• users (user-service)</text>
+    <text x="14" y="88" class="font-mono route-text">• products &amp; categories</text>
+    <text x="14" y="106" class="font-sans card-sub">Testcontainers verified</text>
+  </g>
+
+  <!-- 2. Redis -->
+  <g transform="translate(292, 516)">
+    <rect x="0" y="0" width="256" height="122" rx="10" fill="#111827" stroke="#EF4444" stroke-width="1.4" />
+    <text x="14" y="26" class="font-sans card-title">Redis 7.2 (AOF)</text>
+    <text x="206" y="26" class="font-mono badge-text" fill="#FCA5A5">:6379</text>
+    <text x="14" y="48" class="font-sans card-sub">In-Memory Cache &amp; Cart</text>
+    <text x="14" y="70" class="font-mono route-text">• products (15m) / categories (1h)</text>
+    <text x="14" y="88" class="font-mono route-text">• cart:{customerId} (TTL 7d)</text>
+    <text x="14" y="106" class="font-sans card-sub">CacheEvict on writes</text>
+  </g>
+
+  <!-- 3. MongoDB -->
+  <g transform="translate(568, 516)">
+    <rect x="0" y="0" width="212" height="122" rx="10" fill="#111827" stroke="#22C55E" stroke-width="1.4" />
+    <text x="14" y="26" class="font-sans card-title">MongoDB 6</text>
+    <text x="148" y="26" class="font-mono badge-text" fill="#86EFAC">:27017</text>
+    <text x="14" y="48" class="font-sans card-sub">Document Store (orders_db)</text>
+    <text x="14" y="70" class="font-mono route-text">• orders collection</text>
+    <text x="14" y="88" class="font-mono route-text">• embedded items &amp; state</text>
+    <text x="14" y="106" class="font-sans card-sub">Testcontainers verified</text>
+  </g>
+
+  <!-- 4. RabbitMQ -->
+  <g transform="translate(800, 516)">
+    <rect x="0" y="0" width="258" height="122" rx="10" fill="#111827" stroke="#F59E0B" stroke-width="1.6" />
+    <text x="14" y="26" class="font-sans card-title">RabbitMQ 3.11</text>
+    <text x="150" y="26" class="font-mono badge-text" fill="#FCD34D">:5672 · UI :15672</text>
+    <text x="14" y="48" class="font-sans card-sub">Async Event Broker (AMQP)</text>
+    <text x="14" y="70" class="font-mono route-text">Exchange: order.exchange (Direct)</text>
+    <text x="14" y="88" class="font-mono route-text">Key:      order.created</text>
+    <text x="14" y="106" class="font-mono route-text">Queue:    order.created.queue</text>
+  </g>
+
+  <!-- 5. MailHog & External APIs -->
+  <g transform="translate(1078, 516)">
+    <rect x="0" y="0" width="166" height="122" rx="10" fill="#111827" stroke="#38BDF8" stroke-width="1.4" />
+    <text x="12" y="26" class="font-sans card-title">MailHog &amp; Ext.</text>
+    <text x="12" y="46" class="font-mono route-text">SMTP :1025 / :8025</text>
+    <line x1="12" y1="58" x2="154" y2="58" stroke="#1E293B" />
+    <text x="12" y="76" class="font-sans card-sub">External Integrations</text>
+    <text x="12" y="94" class="font-mono route-text">• Mercado Pago</text>
+    <text x="12" y="110" class="font-mono route-text">• Melhor Envio</text>
+  </g>
+
+  <!-- Bottom Observability & DevOps Bar -->
+  <g transform="translate(36, 662)">
+    <rect x="0" y="0" width="1208" height="68" rx="10" fill="#111827" stroke="#1E293B" stroke-width="1.2" />
+    <text x="20" y="26" class="font-sans card-title">Observability, Quality &amp; Delivery</text>
+    <text x="20" y="49" class="font-mono route-text">Spring Actuator (/actuator/health · /actuator/prometheus)  ·  Micrometer + Prometheus  ·  SpringDoc OpenAPI 3  ·  JUnit 5 + Mockito + Testcontainers  ·  GitHub Actions CI/CD</text>
+  </g>
+</svg>

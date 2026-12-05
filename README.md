@@ -1,91 +1,87 @@
 # 🛍️ E-commerce Microservices Platform
 
-> **Status**: ✅ Production-Ready — Clean Architecture · DDD · TDD · CI/CD
+> **Status**: ✅ Case Study & Production-Grade Reference — Java 17 · Spring Boot 3.5 · Clean Architecture · DDD · TDD · CI/CD
 
-A scalable, production-grade e-commerce backend built with a microservices architecture, focused on software engineering best practices: **Clean Architecture**, **Domain-Driven Design (DDD)**, **Test-Driven Development (TDD)**, and **Extreme Programming (XP)** principles.
+[![Static OpenAPI Docs](https://img.shields.io/badge/OpenAPI%203.0-Static%20Swagger%20UI-38bdf8?style=for-the-badge&logo=swagger&logoColor=white)](https://lucasgrf.github.io/ecommerce-microservices/)
+[![Java 17](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://adoptium.net/)
+[![Spring Boot 3.5](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](infrastructure/docker/docker-compose.yml)
+
+A scalable, polyglot e-commerce backend built with **5 Java 17 / Spring Boot 3.5 microservices**, **Spring Cloud Gateway**, **Clean Architecture**, **Domain-Driven Design (DDD)**, **Resilience4j**, and **event-driven messaging via RabbitMQ**.
+
+👉 **[Explore the Static OpenAPI 3.0 / Swagger UI Portal (GitHub Pages)](https://lucasgrf.github.io/ecommerce-microservices/)** — inspect every endpoint, schema, and RabbitMQ event contract without spinning up containers.
 
 ---
 
 ## 🏗️ Architecture Overview
 
-```mermaid
-graph TD
-    Client[Client / Browser] -->|HTTP| Gateway[API Gateway :8080\nJWT Auth + Routing]
-    
-    Gateway -->|/api/v1/auth/**| US[User Service :8081\nPostgreSQL]
-    Gateway -->|/api/v1/user/**| US
-    Gateway -->|/api/v1/products/**\n/api/v1/categories/**| PS[Product Service :8082\nPostgreSQL + Redis Cache]
-    Gateway -->|/api/v1/orders/**\n/api/v1/cart/**\n/api/v1/payments/**| OS[Order Service :8084\nMongoDB + Redis + Mercado Pago]
-    Gateway -->|/api/v1/notifications/**| NS[Notification Service :8083\nSmtp/MailHog]
+![E-commerce Microservices Architecture Blueprint](docs/assets/microservices.svg)
 
-    OS -->|Feign HTTP\nwith Circuit Breaker| PS
-    OS -->|order.created event| RMQ[RabbitMQ]
-    RMQ -->|Async consume| NS
+### Services & Domain Boundaries
+
+| Service | Port | Persistence / Infra | Core Responsibilities |
+|---------|------|---------------------|----------------------|
+| **`api-gateway`** | `:8080` | Spring Cloud Gateway (WebFlux) | Single ingress, HS256 JWT validation (`JwtAuthenticationGatewayFilterFactory`), Zero-Trust header injection (`X-User-Id`, `X-User-Roles`) |
+| **`user-service`** | `:8081` | PostgreSQL 15 | User registration, BCrypt authentication, JWT issuance, authenticated profile management (`/api/v1/auth/**`, `/api/v1/user/**`) |
+| **`product-service`** | `:8082` | PostgreSQL 15 + Redis 7 (`@Cacheable`) | Product & category CRUD, dynamic criteria search, Redis cache (`products` 15m / `categories` 1h), atomic internal stock reserve/release |
+| **`order-service`** | `:8084` | MongoDB 6 + Redis 7 + RabbitMQ | Redis shopping cart (TTL 7d), MongoDB orders with GoF **State Pattern** (`PENDING_PAYMENT → PAID → SHIPPED → DELIVERED / CANCELLED`), OpenFeign + **Resilience4j** (CircuitBreaker, Retry, TimeLimiter), Mercado Pago Checkout Pro & IPN webhook, Melhor Envio shipping quotes |
+| **`notification-service`** | `:8083` | RabbitMQ + Thymeleaf + SMTP/MailHog | Stateless async worker consuming `order.created.queue` and dispatching HTML confirmation emails (`order-confirmation.html`) |
+
+### RabbitMQ Event Topology
+
+- **Exchange:** `order.exchange` (`DirectExchange`)
+- **Routing Key:** `order.created`
+- **Durable Queue:** `order.created.queue`
+- **Flow:** `order-service` (`RabbitOrderEventPublisher`) → `order.exchange` → `order.created.queue` → `notification-service` (`OrderEventConsumer`) → SMTP / MailHog (`:1025` / Web UI `:8025`)
+
+---
+
+## 🎬 End-to-End Demo (Docker Compose)
+
+> **Recording tip:** After running the local stack below and recording a 30–60s walkthrough (`docker compose ps` → API Gateway checkout → RabbitMQ queue → `notification-service` logs / MailHog), place the optimized GIF at `docs/assets/demo.gif` and embed it here:
+> `![End-to-End Docker Compose Demo](docs/assets/demo.gif)`
+
+### Full Stack Quick Start (All 5 Microservices + Infrastructure)
+
+```bash
+# 1. Configure local environment defaults
+cp .env.example .env
+
+# 2. Build and start all 5 Java microservices + Postgres, MongoDB, Redis, RabbitMQ, MailHog
+docker compose -f infrastructure/docker/docker-compose.yml up -d --build
+
+# 3. Verify all containers report (healthy)
+docker compose -f infrastructure/docker/docker-compose.yml ps
+```
+
+*(Prefer running Java services from your IDE? Start only the infrastructure containers with `docker compose -f infrastructure/docker/docker-compose.yml up -d postgres mongodb rabbitmq redis mailhog` and run `./mvnw spring-boot:run` per service.)*
+
+### Verify Health Across the Platform
+
+```bash
+curl http://localhost:8080/actuator/health   # API Gateway
+curl http://localhost:8081/actuator/health   # User Service
+curl http://localhost:8082/actuator/health   # Product Service
+curl http://localhost:8083/actuator/health   # Notification Service
+curl http://localhost:8084/actuator/health   # Order Service
 ```
 
 ---
 
-## 🚀 Technology Stack
+## 🔗 API Documentation (Static OpenAPI 3.0 & Local Swagger UI)
 
-| Category | Technology |
-|----------|-----------|
-| **Language** | Java 17 |
-| **Framework** | Spring Boot 3.5.x, Spring Cloud |
-| **API Gateway** | Spring Cloud Gateway (Reactive) |
-| **Databases** | PostgreSQL 15, MongoDB 6 |
-| **Cache** | Redis 7 (`@Cacheable` on product catalog) |
-| **Messaging** | RabbitMQ 3.x |
-| **Resilience** | Resilience4j (Circuit Breaker, Retry, TimeLimiter) |
-| **Observability** | Spring Actuator, Micrometer, Prometheus |
-| **API Docs** | SpringDoc OpenAPI 3 (Swagger UI) |
-| **Security** | JWT (JJWT), Zero-Trust inter-service auth |
-| **Testing** | JUnit 5, Mockito, Testcontainers |
-| **CI/CD** | GitHub Actions, Docker Hub, AWS EC2 |
-| **Infrastructure** | Docker, Docker Compose |
-| **Payment** | Mercado Pago Checkout Pro |
-| **Shipping** | Melhor Envio API |
+### Public Static Docs (Zero-Server Cost · GitHub Pages)
+- **Interactive Swagger UI Portal:** https://lucasgrf.github.io/ecommerce-microservices/
+- **OpenAPI 3.0 Specs in repo:**
+  - [`docs/openapi/user-service.json`](docs/openapi/user-service.json)
+  - [`docs/openapi/product-service.json`](docs/openapi/product-service.json)
+  - [`docs/openapi/order-service.json`](docs/openapi/order-service.json)
+  - [`docs/openapi/notification-service.json`](docs/openapi/notification-service.json)
 
----
+### Live Local Swagger UI (When Running via Docker Compose)
 
-## 📂 Project Structure
-
-```
-ecommerce-microservices/
-├── api-gateway/          # JWT authentication & routing (Spring Cloud Gateway)
-├── user-service/         # User registration, authentication, profile management
-├── product-service/      # Product catalog, categories, stock control + Redis cache
-├── order-service/        # Shopping cart (Redis), orders (MongoDB), payments, shipping
-├── notification-service/ # Async email notifications via RabbitMQ + Thymeleaf
-├── infrastructure/
-│   └── docker/
-│       ├── docker-compose.yml       # Local development environment
-│       └── docker-compose.prod.yml  # Production deployment
-├── docs/                 # Architecture docs, Kanban, Sprints
-└── .github/workflows/    # CI (build+test) and CD (build+push+deploy) pipelines
-```
-
-Each service follows **Clean Architecture** with clear layer separation:
-
-```
-src/main/java/{package}/
-├── domain/           # Entities, Value Objects, Repository interfaces, Domain exceptions
-│                     # (No framework dependencies)
-├── application/      # Use Cases, DTOs, Application Ports
-│                     # (Pure Java, orchestrates domain)
-├── infrastructure/   # JPA/MongoDB adapters, Feign clients, Redis cache, RabbitMQ
-│                     # (Framework-specific implementations)
-└── presentation/     # REST Controllers, Request/Response DTOs, Exception Handlers
-                      # (HTTP layer only)
-```
-
----
-
-## 🔗 API Documentation (Swagger UI)
-
-After starting each service, access its interactive API docs:
-
-| Service | Swagger UI | API Docs |
-|---------|-----------|----------|
+| Service | Swagger UI | OpenAPI JSON |
+|---------|-----------|--------------|
 | **User Service** | http://localhost:8081/swagger-ui.html | http://localhost:8081/api-docs |
 | **Product Service** | http://localhost:8082/swagger-ui.html | http://localhost:8082/api-docs |
 | **Order Service** | http://localhost:8084/swagger-ui.html | http://localhost:8084/api-docs |
@@ -93,148 +89,90 @@ After starting each service, access its interactive API docs:
 
 ---
 
-## 📊 Observability
+## 🚀 Technology Stack
 
-All services expose Spring Actuator endpoints:
-
-| Endpoint | Description |
-|----------|-------------|
-| `/actuator/health` | Service health (includes DB, Redis, RabbitMQ, Circuit Breakers) |
-| `/actuator/info` | Service metadata |
-| `/actuator/metrics` | JVM, HTTP, cache metrics |
-| `/actuator/prometheus` | Prometheus-format metrics for scraping |
-
-**Circuit Breaker state** is visible in `/actuator/health` for the order-service (covers `productService` and `shippingService` instances).
-
-**MailHog UI** (local email testing): http://localhost:8025
-
-**RabbitMQ Management**: http://localhost:15672 (login: `guest`/`guest`)
+| Category | Technology |
+|----------|-----------|
+| **Language & Runtime** | Java 17 (Eclipse Temurin) |
+| **Framework** | Spring Boot 3.5.x, Spring Cloud 2025.0.x |
+| **API Gateway** | Spring Cloud Gateway (Reactive WebFlux) |
+| **Databases** | PostgreSQL 15, MongoDB 6 |
+| **Cache & Cart** | Redis 7.2 (AOF persistence, `@Cacheable` + Cart TTL) |
+| **Messaging** | RabbitMQ 3.11 (AMQP Direct Exchange) |
+| **Resilience** | Resilience4j (Circuit Breaker, Retry, TimeLimiter) |
+| **Observability** | Spring Actuator, Micrometer, Prometheus |
+| **API Docs** | SpringDoc OpenAPI 3 + Static GitHub Pages Portal |
+| **Security** | JWT (JJWT HS256), Zero-Trust Gateway header auth, `@PreAuthorize` |
+| **Testing** | JUnit 5, Mockito, Testcontainers (PostgreSQL, MongoDB, RabbitMQ) |
+| **CI/CD** | GitHub Actions (`ci.yml`, `cd.yml`, `pages.yml`), Docker Multi-Stage |
+| **External APIs** | Mercado Pago Checkout Pro & IPN Webhook, Melhor Envio Shipping |
 
 ---
 
-## 🛠️ Getting Started
+## 📂 Project Structure
 
-### Prerequisites
-- **Docker Desktop** (for infrastructure containers)
-- **Java 17+** (for running services)
-- **Maven** (optional, `./mvnw` wrapper included)
-
-### 1. Configure Environment
-
-```bash
-cp .env.dist .env
-# Edit .env if needed (defaults work for local dev)
+```text
+ecommerce-microservices/
+├── api-gateway/                  # Spring Cloud Gateway: JWT auth & routing (:8080)
+├── user-service/                 # Identity, JWT issuance, profile (:8081)
+├── product-service/              # Catalog, categories, stock + Redis cache (:8082)
+├── notification-service/         # RabbitMQ consumer + Thymeleaf HTML email (:8083)
+├── order-service/                # Redis cart, MongoDB orders, payments, shipping (:8084)
+├── infrastructure/docker/
+│   ├── docker-compose.yml        # Full local stack (5 services + infra + healthchecks)
+│   └── docker-compose.prod.yml   # Production deployment compose
+├── docs/
+│   ├── assets/microservices.svg  # Updated architecture blueprint SVG
+│   ├── openapi/                  # Static OpenAPI 3.0 specs + GitHub Pages Swagger UI
+│   ├── KANBAN.md                 # Sprint progress & production hardening log
+│   └── SPRINTS.md                # Delivery roadmap
+└── .github/workflows/
+    ├── ci.yml                    # Maven build + JUnit/Testcontainers verification
+    ├── cd.yml                    # Docker build/push + EC2 deployment
+    └── pages.yml                 # Auto-deploy static OpenAPI portal to GitHub Pages
 ```
 
-### 2. Start Infrastructure Services
+Each service adheres strictly to **Clean Architecture**:
 
-```bash
-docker-compose -f infrastructure/docker/docker-compose.yml up -d
+```text
+src/main/java/com/lucasgrf/{service}/
+├── domain/           # Pure Java Entities, Value Objects, State Pattern, Repository interfaces
+├── application/      # Use Cases, DTOs, Application Ports
+├── infrastructure/   # JPA / MongoDB / Redis / Feign / RabbitMQ / Security adapters
+└── presentation/     # REST Controllers, Request/Response DTOs, Exception Handlers
 ```
 
-This starts: **PostgreSQL**, **MongoDB**, **RabbitMQ**, **Redis**, and **MailHog** (email UI at http://localhost:8025).
+---
 
-### 3. Run Each Service
+## 📊 Observability & Developer Tools
 
-Open a terminal per service (or use your IDE):
-
-```bash
-# Terminal 1
-cd user-service && ./mvnw spring-boot:run
-
-# Terminal 2
-cd product-service && ./mvnw spring-boot:run
-
-# Terminal 3
-cd order-service && ./mvnw spring-boot:run
-
-# Terminal 4
-cd notification-service && ./mvnw spring-boot:run
-
-# Terminal 5 — start last (depends on all others)
-cd api-gateway && ./mvnw spring-boot:run
-```
-
-### 4. Verify Health
-
-```bash
-curl http://localhost:8080/actuator/health   # Gateway
-curl http://localhost:8081/actuator/health   # User Service
-curl http://localhost:8082/actuator/health   # Product Service
-curl http://localhost:8084/actuator/health   # Order Service
-curl http://localhost:8083/actuator/health   # Notification Service
-```
+- **Spring Actuator Endpoints (all 5 services):** `/actuator/health`, `/actuator/info`, `/actuator/metrics`, `/actuator/prometheus`
+- **Circuit Breaker Health:** Exposed under `order-service` `/actuator/health` (`productService` and `shippingService` instances)
+- **RabbitMQ Management UI:** http://localhost:15672 (`guest` / `guest`)
+- **MailHog Web Inbox:** http://localhost:8025 (captures rendered HTML order confirmation emails)
 
 ---
 
 ## 🧪 Running Tests
 
-### Unit Tests
 ```bash
-# Per service
-cd <service-name>
-./mvnw clean test
-```
+# Unit + Testcontainers integration tests for a single service
+cd product-service && ./mvnw clean verify
 
-### Integration Tests (requires Docker)
-```bash
-# Per service — Testcontainers spins up real databases
-cd <service-name>
-./mvnw clean verify
-```
-
-### All Services
-```bash
+# Run across all 5 services
 for service in api-gateway user-service product-service order-service notification-service; do
-  cd $service && ./mvnw clean verify && cd ..
+  (cd "$service" && ./mvnw clean verify)
 done
 ```
 
 ---
 
-## 🚀 Production Deployment (AWS EC2 / CI/CD)
+## 📚 Additional Documentation
 
-The CI/CD pipeline in `.github/workflows/cd.yml` automatically:
-1. Builds Docker images for all services
-2. Pushes to Docker Hub on every push to `main`
-3. SSHs into EC2 and deploys via `docker-compose.prod.yml`
-
-**Required GitHub Secrets:**
-
-| Secret | Description |
-|--------|-------------|
-| `DOCKERHUB_USERNAME` | Docker Hub username |
-| `DOCKERHUB_TOKEN` | Docker Hub access token |
-| `EC2_HOST` | EC2 public IP |
-| `EC2_USER` | EC2 SSH username (`ubuntu`) |
-| `EC2_SSH_KEY` | EC2 private key (PEM) |
-| `JWT_SECRET` | JWT signing secret (strong random) |
-| `POSTGRES_USER` | Database username |
-| `POSTGRES_PASSWORD` | Database password |
-| `RABBITMQ_USER` | RabbitMQ username |
-| `RABBITMQ_PASSWORD` | RabbitMQ password |
-| `SMTP_HOST` | Production SMTP host |
-| `SMTP_PORT` | Production SMTP port |
-| `SMTP_USERNAME` | SMTP username |
-| `SMTP_PASSWORD` | SMTP password |
-
----
-
-## 📚 Documentation
-
-- [📋 Kanban Board](docs/KANBAN.md) — Sprint progress and backlog
+- [📋 Kanban Board](docs/KANBAN.md) — Sprint progress and production hardening log
 - [🗓️ Sprints Roadmap](docs/SPRINTS.md) — Iterative delivery roadmap
-- [📝 Architecture Plan](docs/ECOMMERCE_IMPLEMENTATION_PLAN.md) — Detailed architecture guide
+- [📝 Implementation Plan](docs/ECOMMERCE_IMPLEMENTATION_PLAN.md) — Detailed architecture guide
 
 ---
 
-## 🤝 Contributing & Git Flow
-
-This project follows **Gitflow**:
-- `main` — Production (triggers CI/CD to Docker Hub + EC2)
-- `develop` — Integration branch for ongoing development
-- `feature/*` — Feature branches merged into `develop`
-
----
-
-*Developed by **Lucas** — [Clean Architecture · DDD · XP]*
+*Developed by **Lucas** — Clean Architecture · DDD · TDD · Java 17 / Spring Boot*

@@ -2,6 +2,8 @@ package com.lucasgrf.orderservice.presentation.controller;
 
 import com.lucasgrf.orderservice.application.dto.UpdateOrderStatusInputDTO;
 import com.lucasgrf.orderservice.application.usecase.UpdateOrderStatusUseCase;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -21,8 +23,9 @@ import java.util.Map;
  */
 @Slf4j
 @RestController
-@RequestMapping("/payments")
+@RequestMapping("/api/v1/payments")
 @RequiredArgsConstructor
+@Tag(name = "Payments Webhook", description = "Mercado Pago IPN/Webhook callback endpoints")
 public class PaymentWebhookController {
 
     private final UpdateOrderStatusUseCase updateOrderStatusUseCase;
@@ -41,6 +44,7 @@ public class PaymentWebhookController {
      * In production, verify the payment via MP API before processing.
      */
     @PostMapping("/webhook")
+    @Operation(summary = "Handle Mercado Pago IPN/Webhook notification", description = "Processes payment approval callbacks from Mercado Pago and transitions the order to PAID.")
     public ResponseEntity<Void> handleWebhook(@RequestBody Map<String, Object> payload) {
         log.info("Received Mercado Pago webhook: {}", payload);
 
