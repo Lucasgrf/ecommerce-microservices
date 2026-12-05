@@ -1,0 +1,119 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Notification Service — Event Consumer & Observability API",
+    "version": "1.0.0",
+    "description": "Stateless asynchronous worker (Java 17, Spring Boot 3.5, Spring AMQP, Thymeleaf, JavaMailSender / MailHog).\n\n### RabbitMQ Topology\n- **Exchange:** `order.exchange` (Direct)\n- **Routing Key:** `order.created`\n- **Durable Queue:** `order.created.queue`\n- **Consumer:** `OrderEventConsumer#consumeOrderCreated(OrderEvent)`\n- **Template:** `classpath:/templates/order-confirmation.html` delivered via SMTP (MailHog UI on `http://localhost:8025` in local dev).",
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8083",
+      "description": "Notification Service (Local Dev)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Observability (Actuator)",
+      "description": "Spring Boot Actuator health probes and Prometheus scraping endpoints"
+    },
+    {
+      "name": "Async Event Contract (RabbitMQ)",
+      "description": "Payload contract consumed from `order.created.queue` (documented as a webhook/event schema)"
+    }
+  ],
+  "paths": {
+    "/actuator/health": {
+      "get": {
+        "tags": ["Observability (Actuator)"],
+        "summary": "Service & RabbitMQ health status",
+        "description": "Reports liveness, readiness, RabbitMQ broker connectivity, and SMTP mail health.",
+        "operationId": "actuatorHealth",
+        "responses": {
+          "200": {
+            "description": "Service is UP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "UP" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/actuator/prometheus": {
+      "get": {
+        "tags": ["Observability (Actuator)"],
+        "summary": "Prometheus metrics scrape endpoint",
+        "description": "Exposes JVM, RabbitMQ listener, and HTTP metrics in Prometheus text exposition format.",
+        "operationId": "actuatorPrometheus",
+        "responses": {
+          "200": {
+            "description": "Prometheus metrics payload",
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string", "example": "# HELP jvm_memory_used_bytes The amount of used memory\njvm_memory_used_bytes{area=\"heap\"} 48234496.0" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/rabbitmq/order.created.queue": {
+      "post": {
+        "tags": ["Async Event Contract (RabbitMQ)"],
+        "summary": "[AMQP Event] OrderCreatedEvent consumed from order.created.queue",
+        "description": "Logical documentation of the asynchronous AMQP message published by `order-service` to `order.exchange` (routing key `order.created`) and consumed by `OrderEventConsumer`. Renders `order-confirmation.html` via Thymeleaf and dispatches email over SMTP.",
+        "operationId": "consumeOrderCreatedEvent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OrderEvent" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Message acknowledged (ACK) and HTML confirmation email dispatched"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "OrderEvent": {
+        "type": "object",
+        "required": ["orderId", "customerId", "customerEmail", "total", "items"],
+        "properties": {
+          "orderId": { "type": "string", "example": "ord_9c8b7a6d" },
+          "customerId": { "type": "string", "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6" },
+          "customerEmail": { "type": "string", "format": "email", "example": "lucas@example.com" },
+          "total": { "type": "number", "format": "decimal", "example": 579.80 },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderEventItem" }
+          }
+        }
+      },
+      "OrderEventItem": {
+        "type": "object",
+        "required": ["productId", "quantity", "price"],
+        "properties": {
+          "productId": { "type": "string", "example": "prod_7b9d2a1c" },
+          "quantity": { "type": "integer", "example": 2 },
+          "price": { "type": "number", "format": "decimal", "example": 289.90 }
+        }
+      }
+    }
+  }
+}

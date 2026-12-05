@@ -48,7 +48,7 @@ class CategoryControllerTest {
 
         when(createCategoryUseCase.execute(any(CreateCategoryInputDTO.class))).thenReturn(output);
 
-        mockMvc.perform(post("/categories")
+        mockMvc.perform(post("/api/v1/categories")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(input)))
                 .andExpect(status().isCreated())

@@ -1,0 +1,12 @@
+{
+  "name": "ecommerce-microservices-docs-preview",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency static preview server for the Java E-commerce Microservices OpenAPI 3.0 portal and architecture diagram.",
+  "scripts": {
+    "dev": "node docs/openapi/preview-server.mjs",
+    "start": "node docs/openapi/preview-server.mjs",
+    "build": "node -e \"const fs=require('fs'); for (const f of ['user-service.json','product-service.json','order-service.json','notification-service.json']) { const s=JSON.parse(fs.readFileSync('docs/openapi/'+f,'utf8')); if(!s.openapi||!s.paths) process.exit(1); } console.log('OpenAPI specs verified');\"",
+    "lint": "node --check docs/openapi/preview-server.mjs"
+  }
+}

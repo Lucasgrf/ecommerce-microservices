@@ -61,7 +61,7 @@ class ProductControllerTest {
 
         when(createProductUseCase.execute(any(CreateProductInputDTO.class))).thenReturn(output);
 
-        mockMvc.perform(post("/products")
+        mockMvc.perform(post("/api/v1/products")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(input)))
                 .andExpect(status().isCreated())

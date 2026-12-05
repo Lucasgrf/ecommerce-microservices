@@ -1,4 +1,3 @@
-
 services:
   # ---------------------------------------------
   # Dependencies
@@ -9,26 +8,39 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-ecommerce_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ecommerce_password}
-      POSTGRES_DB: ecommerce_db
+      POSTGRES_DB: ${POSTGRES_DB:-ecommerce_db}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ecommerce_user} -d ${POSTGRES_DB:-ecommerce_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
     networks:
       - ecommerce-network
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.2-alpine
     container_name: redis_prod
     ports:
       - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
     networks:
       - ecommerce-network
 
   rabbitmq:
-    image: rabbitmq:3-management-alpine
+    image: rabbitmq:3.11-management-alpine
     container_name: rabbitmq_prod
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
@@ -36,6 +48,11 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
     networks:
       - ecommerce-network
@@ -47,6 +64,11 @@ services:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
     networks:
       - ecommerce-network
@@ -61,7 +83,12 @@ services:
       - "8080:8080"
     environment:
       - SPRING_PROFILES_ACTIVE=prod
+      - GATEWAY_PORT=8080
       - JWT_SECRET=${JWT_SECRET}
+      - USER_SERVICE_URL=http://user-service:8081
+      - PRODUCT_SERVICE_URL=http://product-service:8082
+      - NOTIFICATION_SERVICE_URL=http://notification-service:8083
+      - ORDER_SERVICE_URL=http://order-service:8084
     depends_on:
       - user-service
       - product-service
@@ -76,12 +103,16 @@ services:
     container_name: user-service_prod
     environment:
       - SPRING_PROFILES_ACTIVE=prod
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/ecommerce_db
-      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER:-ecommerce_user}
-      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:-ecommerce_password}
+      - USER_SERVICE_PORT=8081
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=${POSTGRES_DB:-ecommerce_db}
+      - DB_USER=${POSTGRES_USER:-ecommerce_user}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:-ecommerce_password}
       - JWT_SECRET=${JWT_SECRET}
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - ecommerce-network
@@ -91,14 +122,19 @@ services:
     container_name: product-service_prod
     environment:
       - SPRING_PROFILES_ACTIVE=prod
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/ecommerce_db
-      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER:-ecommerce_user}
-      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:-ecommerce_password}
-      - SPRING_DATA_REDIS_HOST=redis
-      - SPRING_DATA_REDIS_PORT=6379
+      - PRODUCT_SERVICE_PORT=8082
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=${POSTGRES_DB:-ecommerce_db}
+      - DB_USER=${POSTGRES_USER:-ecommerce_user}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:-ecommerce_password}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - ecommerce-network
@@ -108,15 +144,28 @@ services:
     container_name: order-service_prod
     environment:
       - SPRING_PROFILES_ACTIVE=prod
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/ecommerce_db
-      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER:-ecommerce_user}
-      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:-ecommerce_password}
-      - SPRING_RABBITMQ_HOST=rabbitmq
-      - SPRING_RABBITMQ_USERNAME=${RABBITMQ_USER:-guest}
-      - SPRING_RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-guest}
+      - ORDER_SERVICE_PORT=8084
+      - MONGO_URI=mongodb://mongodb:27017/orders_db
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=${RABBITMQ_USER:-guest}
+      - RABBITMQ_PASS=${RABBITMQ_PASSWORD:-guest}
+      - PRODUCT_SERVICE_URL=http://product-service:8082
+      - MELHOR_ENVIO_TOKEN=${MELHOR_ENVIO_TOKEN}
+      - MP_PUBLIC_KEY=${MP_PUBLIC_KEY}
+      - MP_ACCESS_TOKEN=${MP_ACCESS_TOKEN}
+      - MP_NOTIFICATION_URL=${MP_NOTIFICATION_URL}
     depends_on:
-      - postgres
-      - rabbitmq
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      product-service:
+        condition: service_started
     restart: unless-stopped
     networks:
       - ecommerce-network
@@ -126,18 +175,18 @@ services:
     container_name: notification-service_prod
     environment:
       - SPRING_PROFILES_ACTIVE=prod
-      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/notifications
-      - SPRING_RABBITMQ_HOST=rabbitmq
-      - SPRING_RABBITMQ_USERNAME=${RABBITMQ_USER:-guest}
-      - SPRING_RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-guest}
-      # Required for production email service
-      - SPRING_MAIL_HOST=${SMTP_HOST}
-      - SPRING_MAIL_PORT=${SMTP_PORT}
-      - SPRING_MAIL_USERNAME=${SMTP_USERNAME}
-      - SPRING_MAIL_PASSWORD=${SMTP_PASSWORD}
+      - NOTIFICATION_SERVICE_PORT=8083
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=${RABBITMQ_USER:-guest}
+      - RABBITMQ_PASS=${RABBITMQ_PASSWORD:-guest}
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USERNAME=${SMTP_USERNAME}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
     depends_on:
-      - mongodb
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - ecommerce-network
@@ -149,3 +198,4 @@ networks:
 volumes:
   postgres_data:
   mongodb_data:
+  redis_data:

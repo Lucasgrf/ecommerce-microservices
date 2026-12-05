@@ -56,7 +56,7 @@ Os Épicos agrupam funcionalidades por domínio de negócio, mapeando diretament
 - [ ] Implementar Carrinho de Compras (Redis ou Persistido no Mongo)
 - [ ] Criação de Pedido (Checkout)
 - [ ] Histórico de Pedidos do Cliente
-- [ ] Gestão de Status de Pedidos (Admin: Conclu�do -> Pago -> Enviado -> Entregue)
+- [ ] Gestão de Status de Pedidos (Admin: Conclu�do -> Pago -> Enviado -> Entregue)
 
 ---
 

@@ -7,6 +7,11 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASS:guest}
 
 server:
   port: ${ORDER_SERVICE_PORT:8084}
@@ -19,12 +24,12 @@ product-service:
 
 melhor-envio:
   url: https://www.melhorenvio.com.br
-  token: ${MELHOR_ENVIO_TOKEN:YOUR_MOCK_TOKEN}
+  token: ${MELHOR_ENVIO_TOKEN:YOUR_MELHOR_ENVIO_TOKEN}
   from-zip-code: "58068390"
 
 mercadopago:
-  public-key: ${MP_PUBLIC_KEY:TEST-227b3b76-9746-4194-a43b-3a7a843c6151}
-  access-token: ${MP_ACCESS_TOKEN:TEST-6047899260133376-032922-50a97b0f595c2701748880a0324e2cda-3301269587}
+  public-key: ${MP_PUBLIC_KEY:YOUR_MP_PUBLIC_KEY}
+  access-token: ${MP_ACCESS_TOKEN:YOUR_MP_ACCESS_TOKEN}
   notification-url: ${MP_NOTIFICATION_URL:http://localhost:8084/api/v1/payments/webhook}
   back-urls:
     success: ${MP_SUCCESS_URL:http://localhost:3000/payment/success}
